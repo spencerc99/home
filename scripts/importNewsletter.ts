@@ -22,7 +22,9 @@ async function importNewsletter() {
   const gridId =
     "grid-sync-1054-Table-dynamic-da00091aa57ba00b53ab95245538ef44c330ebaec66c5f543495b7f18fa97126";
   const resp = await fetch(
-    `https://opencoda.spencerc99.workers.dev/${docId}/${gridId}`
+    // limit=500 keeps the worker to one or two Coda requests; paging at
+    // Coda's default size makes it crash with a Cloudflare 1101 (HTTP 500).
+    `https://opencoda.spencerc99.workers.dev/${docId}/${gridId}?limit=500`
   );
   if (!resp.ok) {
     throw new Error(`Coda fetch failed: ${resp.status} ${resp.statusText}`);
