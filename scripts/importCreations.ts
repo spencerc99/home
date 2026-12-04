@@ -282,7 +282,9 @@ async function importCreations() {
   const gridId =
     "grid-sync-1054-Table-dynamic-91a21264ba5189ae869bfd39fc74c2deec9488c8ffe5267f43ef07b20fdef4e8";
   const resp = await fetch(
-    `https://opencoda.spencerc99.workers.dev/${docId}/${gridId}`,
+    // limit=500 keeps the worker to one or two Coda requests; paging at
+    // Coda's default size makes it crash with a Cloudflare 1101 (HTTP 500).
+    `https://opencoda.spencerc99.workers.dev/${docId}/${gridId}?limit=500`,
     {
       headers: {
         "Content-Type": "application/json",
