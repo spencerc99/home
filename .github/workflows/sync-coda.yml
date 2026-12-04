@@ -31,6 +31,14 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
+      - name: Debug worker response
+        run: |
+          U="https://opencoda.spencerc99.workers.dev/5hYjdHt-Rs/grid-sync-1054-Table-dynamic-91a21264ba5189ae869bfd39fc74c2deec9488c8ffe5267f43ef07b20fdef4e8"
+          for q in "" "?limit=500" "?limit=5"; do
+            echo "=== $q"; curl -s -D - -o body.txt -w "HTTP %{http_code} %{time_total}s\n" "$U$q" | grep -iE "^HTTP|cf-ray|content-type|HTTP [0-9]"; head -c 1500 body.txt; echo
+          done
+          echo "=== root"; curl -s "https://opencoda.spencerc99.workers.dev/5hYjdHt-Rs/grid-bogus" | head -c 800; echo
+
       - run: bun install --frozen-lockfile
 
       - name: Import from Coda
