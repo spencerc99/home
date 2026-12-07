@@ -15,7 +15,7 @@ export function stringToColor(
     saturation = 100,
     lightness = 50,
     alpha = 1,
-  }: { saturation?: number; lightness?: number; alpha?: number } = {}
+  }: { saturation?: number; lightness?: number; alpha?: number } = {},
 ) {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -68,7 +68,7 @@ export function formatDateRange(startDate: Date, endDate: Date) {
 export function isEventForthcoming(
   date: Date | string | null,
   endDate?: Date | string | null,
-  forthcomingFlag?: boolean
+  forthcomingFlag?: boolean,
 ): boolean {
   const now = new Date();
   // Use end date if available, otherwise use start date
@@ -78,13 +78,31 @@ export function isEventForthcoming(
 }
 
 /**
+ * The date an event should be ordered by. Upcoming events sort by when they
+ * start; once an event has started (or is over), it sorts by when it ends, so
+ * a long-running exhibition that is already open sits alongside the moment it
+ * closes rather than the moment it opened.
+ */
+export function eventSortDate(
+  date: Date | string | null | undefined,
+  endDate?: Date | string | null,
+  now: Date = new Date(),
+): number {
+  const start = date ? new Date(date).getTime() : null;
+  const end = endDate ? new Date(endDate).getTime() : null;
+  if (start === null) return end ?? 0;
+  if (start > now.getTime()) return start;
+  return end ?? start;
+}
+
+/**
  * Formats a date or date range in a compact numeric format (MM/DD or MM/DD-MM/DD)
  * Uses 2-digit years (25/26) and includes year when needed
  * Format examples: "12/10-12/12", "12/10-12/12/30", or "9/26-4/27"
  */
 export function formatCompactDateRange(
   startDate: Date,
-  endDate?: Date | null
+  endDate?: Date | null,
 ): string {
   const currentYear = new Date().getFullYear();
   const startYear = startDate.getFullYear();
@@ -94,8 +112,7 @@ export function formatCompactDateRange(
 
   if (!endDate) {
     // Single date - include year if not current year
-    const yearSuffix =
-      startYear !== currentYear ? `/${startYearShort}` : "";
+    const yearSuffix = startYear !== currentYear ? `/${startYearShort}` : "";
     return `${startMonth}/${startDay}${yearSuffix}`;
   }
 
@@ -106,8 +123,7 @@ export function formatCompactDateRange(
 
   // Same year
   if (startYear === endYear) {
-    const yearSuffix =
-      startYear !== currentYear ? `/${startYearShort}` : "";
+    const yearSuffix = startYear !== currentYear ? `/${startYearShort}` : "";
 
     // Same month
     if (startMonth === endMonth) {

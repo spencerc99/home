@@ -2,7 +2,11 @@
 // ABOUTME: Splits events by forthcoming status, grouped by year with headers.
 import type { CollectionEntry } from "astro:content";
 import React, { useMemo } from "react";
-import { isEventForthcoming, formatCompactDateRange } from "../../utils";
+import {
+  isEventForthcoming,
+  formatCompactDateRange,
+  eventSortDate,
+} from "../../utils";
 import "./EventsView.scss";
 
 interface Props {
@@ -10,26 +14,34 @@ interface Props {
   upcomingOnly?: boolean;
 }
 
+function sortKey(event: Props["events"][number]): number {
+  return eventSortDate(event.data.date, event.data.endDate);
+}
+
+// Groups already-sorted events by the year of their sort date, keeping the
+// incoming order for both the groups and the events within them. Undated
+// events go in a "TBD" group at the top.
 function groupByYear(
   events: Props["events"],
 ): Array<{ year: string; events: Props["events"] }> {
   const groups: Map<string, Props["events"]> = new Map();
+  const tbd: Props["events"] = [];
   for (const event of events) {
-    const year = event.data.date
-      ? String(new Date(event.data.date).getFullYear())
-      : "TBD";
+    if (!event.data.date) {
+      tbd.push(event);
+      continue;
+    }
+    const year = String(new Date(sortKey(event)).getFullYear());
     if (!groups.has(year)) {
       groups.set(year, []);
     }
     groups.get(year)!.push(event);
   }
-  return Array.from(groups.entries())
-    .sort(([a], [b]) => {
-      if (a === "TBD") return -1;
-      if (b === "TBD") return 1;
-      return Number(b) - Number(a);
-    })
-    .map(([year, events]) => ({ year, events }));
+  const grouped = Array.from(groups.entries()).map(([year, events]) => ({
+    year,
+    events,
+  }));
+  return tbd.length ? [{ year: "TBD", events: tbd }, ...grouped] : grouped;
 }
 
 function EventList({ events }: { events: Props["events"] }) {
@@ -83,27 +95,33 @@ function hasEnoughInfo(event: Props["events"][number]): boolean {
 
 export function EventsView({ events, upcomingOnly = false }: Props) {
   const visibleEvents = useMemo(() => events.filter(hasEnoughInfo), [events]);
+  // Upcoming: soonest first. Events that have already started (e.g. an open
+  // exhibition) are placed by their end date.
   const upcomingEvents = useMemo(
     () =>
-      visibleEvents.filter((event) =>
-        isEventForthcoming(
-          event.data.date,
-          event.data.endDate,
-          event.data.forthcoming,
-        ),
-      ),
-    [visibleEvents],
-  );
-  const pastEvents = useMemo(
-    () =>
-      visibleEvents.filter(
-        (event) =>
-          !isEventForthcoming(
+      visibleEvents
+        .filter((event) =>
+          isEventForthcoming(
             event.data.date,
             event.data.endDate,
             event.data.forthcoming,
           ),
-      ),
+        )
+        .sort((a, b) => sortKey(a) - sortKey(b)),
+    [visibleEvents],
+  );
+  const pastEvents = useMemo(
+    () =>
+      visibleEvents
+        .filter(
+          (event) =>
+            !isEventForthcoming(
+              event.data.date,
+              event.data.endDate,
+              event.data.forthcoming,
+            ),
+        )
+        .sort((a, b) => sortKey(b) - sortKey(a)),
     [visibleEvents],
   );
 

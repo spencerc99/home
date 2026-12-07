@@ -17,7 +17,7 @@ import {
   isFeaturedCreation,
   type AllCreationCategories,
 } from "../../utils/creations";
-import { isEventForthcoming } from "../../utils";
+import { isEventForthcoming, eventSortDate } from "../../utils";
 
 export enum ViewType {
   // FREE = "free",
@@ -85,7 +85,9 @@ export function CreationsView({
 }: Props) {
   const pageKey = window.location.pathname;
   const savedControls = useStore($creationsViewControls)[pageKey];
-  const view = (savedControls?.view ?? defaultView ?? ViewType.GRID) as ViewType;
+  const view = (savedControls?.view ??
+    defaultView ??
+    ViewType.GRID) as ViewType;
   const category = (savedControls?.category ??
     defaultCategory) as AllCreationCategories;
   const sortDirection = savedControls?.sortDirection ?? "desc";
@@ -139,11 +141,11 @@ export function CreationsView({
         return (aForthcoming ? 1 : -1) * multiplier;
       }
 
-      // For regular dates, prefer end date, fallback to start date
-      const dateA = new Date(a.data.endDate || a.data.date || 0);
-      const dateB = new Date(b.data.endDate || b.data.date || 0);
+      // Upcoming items sort by start date; once started, by end date.
+      const dateA = eventSortDate(a.data.date, a.data.endDate);
+      const dateB = eventSortDate(b.data.date, b.data.endDate);
 
-      return (dateA.getTime() - dateB.getTime()) * multiplier;
+      return (dateA - dateB) * multiplier;
     });
   }, [creations, sortDirection]);
 
