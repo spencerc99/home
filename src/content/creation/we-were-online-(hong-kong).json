@@ -1,0 +1,32 @@
+{
+  "title": "we were online (Hong Kong)",
+  "subtext": "a showing of we were browsing and we were online at PROJCT",
+  "parentCategory": "Exhibition",
+  "categories": [],
+  "date": "2026-12-15T08:00:00.000Z",
+  "endDate": "2027-02-14T08:00:00.000Z",
+  "institution": [
+    "PROJCT"
+  ],
+  "media": [],
+  "ongoing": false,
+  "featured": false,
+  "imageDescriptions": [],
+  "isEvent": true,
+  "mediaMetadata": [],
+  "related": [
+    {
+      "title": "we were browsing",
+      "slug": "we-were-browsing",
+      "link": "https://wewere.online/portrait/",
+      "parentCategory": "Project"
+    },
+    {
+      "title": "we were online",
+      "slug": "we-were-online",
+      "link": "https://wewere.online/",
+      "parentCategory": "Project"
+    }
+  ],
+  "location": "Hong Kong"
+}
