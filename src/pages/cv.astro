@@ -1,6 +1,6 @@
 ---
 // ABOUTME: CV page displaying all creations grouped by category
-// ABOUTME: with hardcoded sections for Education, Professional, Statement, and Bio
+// ABOUTME: with hardcoded sections for Education, Professional, Statement, and Bio (50/100/150 words)
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -132,35 +132,93 @@ function getItemHref(item: Creation): string {
       </div>
     </header>
 
-    <section class="cv-section cv-text-section">
-      <h2>Bio</h2>
-      <p>
-        Spencer Chang is an artist and toymaker who makes software you can
-        touch. Working across internet spaces, interactive sculpture, and
-        creative infrastructure, they activate the intimacy, creativity, and
-        reciprocity in our everyday interactions with technology. These works
-        playfully interrogate our systems, invite different imaginations, and
-        provide the means to reinvent them. Spencer is the creator of
-        <a href="https://playhtml.fun/">playhtml</a>, an open-source tool for
-        living websites used by thousands, and
-        <a href="/creation/computing-shrines">Computing Shrines</a>, a protocol
-        for public art as public good, installed in Golden Gate Park supported by
-        the <a href="https://sfarts.org/">SF Arts Commission</a>.
-      </p>
-      <p>
-        Spencer has created commissions for
-        <a href="https://artlab.hyundai.com/">Hyundai Artlab</a>, the
-        <a href="https://archive.org/">Internet Archive</a>, and Wikipedia, and
-        exhibited internationally at Ars Electronica, the
-        <a href="https://deyoung.famsf.org/">de Young Museum</a>, the
-        <a href="https://movingimage.us/">Museum of the Moving Image</a>,
-        <a href="https://grayarea.org/">Gray Area</a>, and
-        <a href="https://www.geidai.ac.jp/english/">Tokyo University of the Arts</a>
-        among others. They have collaborated with
-        <a href="https://rhizome.org/">Rhizome</a>, CultureHub, and the Mozilla
-        Foundation, and their projects have been featured in MIT Tech Review, The
-        Cut, Frieze, and It's Nice That.
-      </p>
+    <section class="cv-section cv-text-section cv-bio-section">
+      <div class="cv-bio-heading">
+        <h2>Bio</h2>
+        <fieldset class="cv-bio-lengths">
+          <legend class="sr-only">Bio length</legend>
+          {
+            [50, 100, 150].map((n) => (
+              <label>
+                <input
+                  type="radio"
+                  name="cv-bio-length"
+                  value={n}
+                  checked={n === 150}
+                />
+                {n}
+              </label>
+            ))
+          }
+          <span class="cv-bio-lengths-unit">words</span>
+        </fieldset>
+      </div>
+      <div class="cv-bio" data-bio-length="150">
+        <p>
+          Spencer Chang is an artist and toymaker who makes software you can
+          touch. Working across internet spaces, interactive sculpture, and
+          creative infrastructure, they activate the intimacy, creativity, and
+          reciprocity in our everyday interactions with technology. These works
+          playfully interrogate our systems, invite different imaginations, and
+          provide the means to reinvent them. Spencer is the creator of
+          <a href="https://playhtml.fun/">playhtml</a>, an open-source tool for
+          living websites used by thousands, and
+          <a href="/creation/computing-shrines">Computing Shrines</a>, a
+          protocol for prosocial public art, installed in Golden Gate Park with
+          the <a href="https://sfarts.org/">SF Arts Commission</a>.
+        </p>
+        <p>
+          Spencer has created commissions for
+          <a href="https://artlab.hyundai.com/">Hyundai Artlab</a>,
+          <a href="https://archive.org/">Internet Archive</a>, and Wikipedia,
+          and exhibited internationally at Ars Electronica,
+          <a href="https://deyoung.famsf.org/">de Young Museum</a>,
+          <a href="https://movingimage.us/">Museum of the Moving Image</a>,
+          <a href="https://grayarea.org/">Gray Area</a>, and
+          <a href="https://www.geidai.ac.jp/english/">Tokyo University of the Arts</a>
+          among others. They have collaborated with
+          <a href="https://rhizome.org/">Rhizome</a>, CultureHub, and Mozilla
+          Foundation, and their projects have been featured in MIT Tech Review,
+          The Cut, Frieze, and It’s Nice That.
+        </p>
+      </div>
+      <div class="cv-bio" data-bio-length="100">
+        <p>
+          Spencer Chang is an artist and toymaker who makes software you can
+          touch. Working across internet spaces, interactive sculpture, and
+          creative infrastructure, they leverage our everyday interactions with
+          technology to playfully reinvent our systems. Spencer is the creator
+          of <a href="https://playhtml.fun/">playhtml</a>, an open-source tool
+          for living websites, and
+          <a href="/creation/computing-shrines">Computing Shrines</a>, a
+          prosocial public art installation.
+        </p>
+        <p>
+          Spencer has created commissions for
+          <a href="https://artlab.hyundai.com/">Hyundai Artlab</a>,
+          <a href="https://archive.org/">Internet Archive</a>, and Wikipedia,
+          and exhibited internationally at Ars Electronica,
+          <a href="https://deyoung.famsf.org/">de Young Museum</a>,
+          <a href="https://movingimage.us/">MoMI</a>,
+          <a href="https://grayarea.org/">Gray Area</a>, and
+          <a href="https://www.geidai.ac.jp/english/">Tokyo Geidai</a> among
+          others. Their works have been featured by
+          <a href="https://rhizome.org/">Rhizome</a>, CultureHub, MIT Tech
+          Review, The Cut, and It’s Nice That.
+        </p>
+      </div>
+      <div class="cv-bio" data-bio-length="50">
+        <p>
+          Spencer Chang is an artist making software you can touch. Working
+          across internet spaces, interactive sculpture, and creative
+          infrastructure, they leverage our everyday interactions with
+          technology to playfully reinvent our systems. Spencer is the creator
+          of <a href="https://playhtml.fun/">playhtml</a>, an open-source tool
+          for living websites, and
+          <a href="/creation/computing-shrines">Computing Shrines</a>, a
+          prosocial public art installation.
+        </p>
+      </div>
     </section>
 
     <section class="cv-section cv-text-section">
@@ -484,5 +542,24 @@ function getItemHref(item: Creation): string {
       });
   }
 
+  // Bio length: ?bio=50|100|150 picks the version, and picking one updates
+  // the URL so a specific length can be linked to
+  function setupCvBio() {
+    const radios = document.querySelectorAll<HTMLInputElement>(
+      'input[name="cv-bio-length"]',
+    );
+    const fromUrl = new URLSearchParams(location.search).get("bio");
+    radios.forEach((radio) => {
+      if (radio.value === fromUrl) radio.checked = true;
+      radio.addEventListener("change", () => {
+        const url = new URL(location.href);
+        if (radio.value === "150") url.searchParams.delete("bio");
+        else url.searchParams.set("bio", radio.value);
+        history.replaceState(history.state, "", url);
+      });
+    });
+  }
+
   document.addEventListener("astro:page-load", setupCvPrint);
+  document.addEventListener("astro:page-load", setupCvBio);
 </script>

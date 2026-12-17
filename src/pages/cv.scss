@@ -203,6 +203,71 @@
   }
 }
 
+// Bio length toggle: CSS shows the bio matching the checked radio, so the
+// printed PDF uses whichever length is picked
+.cv-bio-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  max-width: $content-size * 1.5;
+}
+
+.cv-bio-lengths {
+  @include meta-content();
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  border: 0;
+  margin: 0;
+  padding: 0;
+
+  label {
+    cursor: pointer;
+    padding: 0.1em 0.55em;
+    border: 1px solid transparent;
+    border-radius: 999px;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    &:has(input:checked) {
+      border-color: currentColor;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.cv-bio-lengths-unit {
+  margin-left: 0.15em;
+  opacity: 0.7;
+}
+
+.cv-bio {
+  display: none;
+
+  p:first-child {
+    margin-top: 0;
+  }
+}
+
+.cv-bio-section:has(input[value="150"]:checked) .cv-bio[data-bio-length="150"],
+.cv-bio-section:has(input[value="100"]:checked) .cv-bio[data-bio-length="100"],
+.cv-bio-section:has(input[value="50"]:checked) .cv-bio[data-bio-length="50"] {
+  display: block;
+}
+
 .cv-print-controls {
   @include meta-content();
   display: flex;
@@ -250,7 +315,8 @@
   #construction,
   #snackbar,
   #playhtml-cursor-container,
-  .cv-print-controls {
+  .cv-print-controls,
+  .cv-bio-lengths {
     display: none !important;
   }
 
