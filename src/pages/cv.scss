@@ -203,8 +203,8 @@
   }
 }
 
-// Bio length toggle: CSS shows the bio matching the checked radio, so the
-// printed PDF uses whichever length is picked
+// Bio length toggle: CSS shows the bio matching the checked radio on screen;
+// the printed PDF always uses the full 150-word bio
 .cv-bio-heading {
   display: flex;
   align-items: baseline;
@@ -349,6 +349,14 @@
     padding: 0.55in 0.65in;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
+  }
+
+  // The PDF is the full CV, so it always gets the 150-word bio
+  .cv-bio-section .cv-bio {
+    display: none !important;
+  }
+  .cv-bio-section .cv-bio[data-bio-length="150"] {
+    display: block !important;
   }
 
   body:not(.cv-print-professional) .cv-professional-section {
