@@ -62,6 +62,12 @@ const upcomingEvents = hydrateCreations(await getCollection("creation"))
       display: none;
     }
 
+    // titles only in the sidebar; descriptions take too much room here and
+    // still show on the full /events page
+    :global(.descriptionText) {
+      display: none;
+    }
+
     // keep long meta lines from overflowing the narrow sidebar
     :global(.event-year-group .event-meta) {
       white-space: normal;
