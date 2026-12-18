@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Together replay</title>
+<style>
+/* VOICE occasion, hushed: a keepsake of one evening, not a dashboard
+   IDEA the talk's own finale slide, replayed: paper, every loop, every wish
+   PICTURE the room's loops drawing themselves in real order, one pen per person
+   COLOUR the slide's warm paper, near-black ink, each person's own colour
+   TYPE Vulf Sans, the talk's face, bold for the title
+   LAYOUT the frame fills the screen at its shape; play, scrub and shape below */
+@font-face{font-family:"Vulf Sans";src:url("VulfSansDemo-Regular.otf") format("opentype");font-weight:400;font-display:block}
+@font-face{font-family:"Vulf Sans";src:url("VulfSansDemo-Bold.otf") format("opentype");font-weight:700;font-display:block}
+:root{color-scheme:light;--bg:#ece7da;--ink:#1e1c1a;--muted:#616e81;--orange:hsl(33,100%,56%)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Vulf Sans",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;overflow-x:clip}
+.stage{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+canvas{display:block;max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 30px rgba(30,28,26,.18);background:#f6f3eb}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;width:min(100%,800px)}
+button{height:44px;padding:0 18px;border:0;border-radius:999px;background:rgba(30,28,26,.08);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+button[aria-pressed=true],#play{background:var(--orange);font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#scrub{flex:1 1 200px;accent-color:var(--orange);height:44px}
+.note{margin:0;color:var(--muted);font-size:14px;text-align:center}
+body.record{padding:0;gap:0;background:#f6f3eb;display:block}
+body.record .bar,body.record .note{display:none}
+body.record canvas{border-radius:0;box-shadow:none;max-width:none;max-height:none}
+@media (prefers-reduced-motion:reduce){canvas{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="stage"><canvas id="c" aria-label="Every loop and wish from the room at Play Together, drawing itself in the order it was made"></canvas></div>
+<div class="bar">
+  <button id="play" type="button">Play</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Replay position">
+  <button id="f45" type="button" aria-pressed="true">4:5</button>
+  <button id="f916" type="button" aria-pressed="false">9:16</button>
+  <button id="f169" type="button" aria-pressed="false">16:9</button>
+  <button id="f191" type="button" aria-pressed="false">1.91:1</button>
+</div>
+<p class="note" id="note">Loading the room...</p>
+<script>
+{
+const FORMATS = {
+  // field: where the phone's drawing pad (-1..1 each way) lands in the frame.
+  // words: where wishes may go; strip: the row of people.
+  // prompt: the question the wishes answer; count, dots, credit: the bottom lines.
+  "45": { W: 1080, H: 1350, fieldH: 1350 / 0.85, words: [40, 100, 1040, 1150], prompt: 64, count: 1222, dots: 1264, credit: 1320, title: 64 },
+  "916": { W: 1080, H: 1920, fieldH: 1920, words: [40, 280, 1040, 1440], prompt: 222, count: 1506, dots: 1550, credit: 1608, title: 72 },
+  // Wide frames draw the loops the way the talk's slide showed them, on their side.
+  "169": { W: 1920, H: 1080, slide: true, words: [60, 110, 1860, 900], prompt: 74, count: 958, dots: 1000, credit: 1050, title: 80 },
+  "191": { W: 1920, H: 1006, slide: true, words: [60, 105, 1860, 830], prompt: 70, count: 890, dots: 930, credit: 978, title: 76 },
+};
+const PAPER = "#f6f3eb";
+const PROMPT = "what we wish technology was like";
+const BYLINE = "a talk by Spencer Chang";
+const INTRO = 0.8, LOOPS_V = 14, GAP = 0.5, WISHES_V = 6, HOLD = 3.6;
+const WISH_AT = INTRO + LOOPS_V + GAP;
+const END_AT = WISH_AT + WISHES_V;
+const DURATION = END_AT + HOLD;
+// Quiet stretches between loops are shortened to this, so the room never waits.
+const MAX_QUIET_MS = 1000;
+// Time runs at about 2x at the start and speeds up to about 6x by the end.
+const EASE = 0.45;
+
+const params = new URLSearchParams(location.search);
+const recording = params.has("record");
+if (recording) document.body.classList.add("record");
+let format = FORMATS[params.get("format")] ? params.get("format") : "45";
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const paper = new Image();
+paper.src = "paper.webp";
+
+let data, loops, wishes, people, realSpan, layout = {};
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOut = (u) => 1 - (1 - u) ** 3;
+const pop = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2);
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+function prepare(raw) {
+  data = raw;
+  // Squash the quiet gaps, then estimate how long each loop took to draw:
+  // a point every ~30ms of finger travel, never past the same person's next loop.
+  let shift = 0, prev = raw.loops[0].t;
+  const nextOf = new Map();
+  loops = raw.loops.map((l) => {
+    const gap = l.t - prev;
+    if (gap > MAX_QUIET_MS) shift += gap - MAX_QUIET_MS;
+    prev = l.t;
+    return { ...l, r: l.t - shift };
+  });
+  for (let i = loops.length - 1; i >= 0; i--) {
+    const l = loops[i];
+    const next = nextOf.get(l.p);
+    const own = (l.pts.length / 2) * 30;
+    l.d = Math.max(300, next === undefined ? own : Math.min(own, next - l.r - 60));
+    nextOf.set(l.p, l.r);
+  }
+  realSpan = Math.max(...loops.map((l) => l.r + l.d));
+  const firstWish = raw.wishes.length ? raw.wishes[0].t : 0;
+  const wishSpan = raw.wishes.length ? raw.wishes[raw.wishes.length - 1].t - firstWish || 1 : 1;
+  wishes = raw.wishes.map((w) => ({ ...w, v: WISH_AT + ((w.t - firstWish) / wishSpan) * (WISHES_V - 0.6) }));
+  // When each person first shows up: their first loop, or their first wish.
+  people = raw.people.map((color) => ({ color, v: Infinity }));
+  for (const l of loops) people[l.p].v = Math.min(people[l.p].v, INTRO + videoOf(l.r));
+  for (const w of wishes) people[w.p].v = Math.min(people[w.p].v, w.v);
+  // A soft mark where each person first drew, like the finale's patina.
+  for (const l of loops) if (!people[l.p].mark) people[l.p].mark = l;
+}
+
+// Real (squashed) ms <-> video seconds in the loop phase, easing faster.
+function realOf(v) {
+  const u = clamp(v / LOOPS_V, 0, 1);
+  return realSpan * (EASE * u + (1 - EASE) * u * u);
+}
+function videoOf(r) {
+  const q = clamp(r / realSpan, 0, 1);
+  const u = (-EASE + Math.sqrt(EASE * EASE + 4 * (1 - EASE) * q)) / (2 * (1 - EASE));
+  return u * LOOPS_V;
+}
+
+function place(f) {
+  if (f.slide) {
+    // The pad is the 16:9 slide turned on its side; turn it back, filling the frame.
+    const fw = Math.max(f.W, f.H * 16 / 9), fh = fw * 9 / 16;
+    return (px, py) => [f.W / 2 - py * fw / 2, f.H / 2 + px * fh / 2];
+  }
+  // The pad is 9:16; keep its shape, centred in the frame.
+  const fh = f.fieldH, fw = fh * 9 / 16;
+  return (px, py) => [f.W / 2 + px * fw / 2, f.H / 2 + py * fh / 2];
+}
+
+function layoutWords(f) {
+  // Every wish gets its own spot, clear of the title, the people row and each
+  // other: biggest first, each at the first free place in a shuffled grid.
+  // If they don't all fit, the words get a little smaller and it tries again.
+  const [x0, y0, x1, y1] = f.words;
+  const title = { x: f.W / 2 - 300, y: f.H / 2 - 70, w: 600, h: 190 };
+  for (let font = 36; font >= 22; font -= 2) {
+    ctx.font = `400 ${font}px "Vulf Sans", system-ui, sans-serif`;
+    const lineH = Math.round(font * 1.18);
+    const chips = wishes.map((w, i) => {
+      const lines = wrap(w.text, font * 12);
+      const tw = Math.max(...lines.map((s) => ctx.measureText(s).width));
+      return { i, lines, w: tw + font * 0.9, h: lines.length * lineH + font * 0.45, lineH, font };
+    });
+    seed = 11;
+    const spots = [];
+    for (let y = y0; y < y1; y += 10) for (let x = x0; x < x1; x += 10) spots.push([x, y]);
+    for (let i = spots.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [spots[i], spots[j]] = [spots[j], spots[i]];
+    }
+    const boxes = [];
+    const order = [...chips].sort((a, b) => b.w * b.h - a.w * a.h);
+    for (const c of order) {
+      for (const [x, y] of spots) {
+        const b = { x, y, w: c.w, h: c.h };
+        if (x + c.w > x1 || y + c.h > y1) continue;
+        if (hits(b, title, 6) || boxes.some((o) => hits(b, o, 10))) continue;
+        boxes.push({ ...b, c, tilt: (rand() * 6 - 3) * Math.PI / 180 });
+        break;
+      }
+    }
+    if (boxes.length === wishes.length) return { font, boxes: new Map(boxes.map((b) => [b.c.i, b])) };
+  }
+  throw new Error(`the ${wishes.length} wishes do not fit in the frame`);
+}
+function hits(a, b, pad) {
+  return a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+}
+function wrap(text, max) {
+  const words = text.split(" ");
+  const lines = [];
+  let line = "";
+  for (const w of words) {
+    const next = line ? line + " " + w : w;
+    if (line && ctx.measureText(next).width > max) { lines.push(line); line = w; } else line = next;
+  }
+  lines.push(line);
+  return lines;
+}
+
+function setFormat(key) {
+  format = key;
+  const f = FORMATS[key];
+  canvas.width = f.W;
+  canvas.height = f.H;
+  if (!layout[key]) layout[key] = layoutWords(f);
+  for (const k of Object.keys(FORMATS)) document.getElementById(`f${k}`).setAttribute("aria-pressed", String(k === key));
+  draw(now);
+}
+
+function drawPaper(f) {
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, f.W, f.H);
+  if (paper.complete && paper.naturalWidth) {
+    const s = Math.max(f.W / paper.naturalWidth, f.H / paper.naturalHeight);
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(paper, (f.W - paper.naturalWidth * s) / 2, (f.H - paper.naturalHeight * s) / 2, paper.naturalWidth * s, paper.naturalHeight * s);
+    ctx.restore();
+  }
+}
+
+function strokeLoop(l, at, upto, width, alpha) {
+  ctx.beginPath();
+  const n = Math.floor(upto);
+  for (let i = 0; i <= n && i * 2 + 1 < l.pts.length; i++) {
+    const [x, y] = at(l.pts[i * 2], l.pts[i * 2 + 1]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = l.c;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function glow(x, y, r, color, alpha) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, color);
+  g.addColorStop(1, "rgba(246,243,235,0)");
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = g;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+function draw(t) {
+  if (!data) return;
+  const f = FORMATS[format];
+  const at = place(f);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  drawPaper(f);
+  const real = realOf(t - INTRO);
+  const loopClock = t - INTRO;
+
+  // Patina: each person's soft mark, blooming where they first drew.
+  for (const p of people) {
+    if (!p.mark || t < p.v) continue;
+    const u = easeOut(clamp((t - p.v) / 0.7, 0, 1));
+    const [x, y] = at(p.mark.pts[0], p.mark.pts[1]);
+    glow(x, y, 70 + 50 * u, p.color, 0.24 * u);
+  }
+
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  const pens = [];
+  for (const l of loops) {
+    if (real < l.r) break;
+    const k = clamp((real - l.r) / l.d, 0, 1);
+    const count = l.pts.length / 2 - 1;
+    const upto = k * count;
+    // While drawn, a loop is bold; once done it settles into the room's layer.
+    const doneAt = INTRO + videoOf(l.r + l.d);
+    const settle = k < 1 ? 0 : clamp((t - doneAt) / 0.9, 0, 1);
+    strokeLoop(l, at, upto, 5 - 1.8 * settle, 0.95 - 0.45 * settle);
+    if (settle < 1) {
+      const i = Math.min(Math.floor(upto), count);
+      pens.push([at(l.pts[i * 2], l.pts[i * 2 + 1]), l.c, 1 - settle]);
+    }
+  }
+  // One pen tip per finger still on a phone.
+  for (const [[x, y], c, a] of pens) {
+    glow(x, y, 40, c, 0.85 * a);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  drawTitle(f, t);
+  drawWishes(f, t);
+  drawStrip(f, t);
+}
+
+/** Text with a soft paper halo, so it reads over the loops. */
+function haloText(text, x, y, font, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = font;
+  ctx.textAlign = "center";
+  ctx.fillStyle = color;
+  ctx.shadowColor = "rgb(251,250,246)";
+  for (const blur of [30, 14, 5]) {
+    ctx.shadowBlur = blur;
+    ctx.fillText(text, x, y);
+  }
+  ctx.restore();
+}
+
+function drawTitle(f, t) {
+  const a = easeOut(clamp(t / 0.6, 0, 1));
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.font = `700 ${f.title}px "Vulf Sans", system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#1e1c1a";
+  ctx.shadowColor = "rgb(251,250,246)";
+  for (const blur of [30, 14, 5]) {
+    ctx.shadowBlur = blur;
+    ctx.fillText("Play Together", f.W / 2, f.H / 2);
+  }
+  ctx.restore();
+  ctx.textBaseline = "alphabetic";
+  haloText(BYLINE, f.W / 2, f.H / 2 + f.title * 1.05, `400 ${Math.round(f.title * 0.5)}px "Vulf Sans", system-ui, sans-serif`, "#1e1c1a", a);
+  const q = easeOut(clamp((t - WISH_AT + 0.4) / 0.6, 0, 1));
+  if (q > 0) haloText(PROMPT, f.W / 2, f.prompt, `700 40px "Vulf Sans", system-ui, sans-serif`, "#1e1c1a", q);
+}
+
+function drawWishes(f, t) {
+  const { font, boxes } = layout[format];
+  ctx.font = `400 ${font}px "Vulf Sans", system-ui, sans-serif`;
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  wishes.forEach((w, i) => {
+    if (t < w.v) return;
+    const b = boxes.get(i);
+    const s = pop(clamp((t - w.v) / 0.4, 0, 1));
+    ctx.save();
+    ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
+    ctx.rotate(b.tilt);
+    ctx.scale(0.6 + 0.4 * s, 0.6 + 0.4 * s);
+    ctx.globalAlpha = clamp(s, 0, 1);
+    ctx.translate(-b.w / 2, -b.h / 2);
+    ctx.fillStyle = "rgba(251,250,246,0.9)";
+    rounded(0, 0, b.w, b.h, 7);
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.globalAlpha *= 0.7;
+    ctx.fillStyle = w.c;
+    ctx.fillRect(0, b.h - 7, b.w, 7);
+    ctx.restore();
+    ctx.fillStyle = "#111";
+    b.c.lines.forEach((line, j) => ctx.fillText(line, font * 0.45, font * 0.2 + b.c.lineH * (j + 0.82)));
+    ctx.restore();
+  });
+}
+
+function rounded(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawStrip(f, t) {
+  // Everyone in one line of dots, each in their colour.
+  const top = f.count - 90, bottom = Math.min(f.H, f.credit + 110);
+  const g = ctx.createLinearGradient(0, top, 0, bottom);
+  const solid = (f.count - 30 - top) / (bottom - top);
+  const until = (f.credit + 20 - top) / (bottom - top);
+  g.addColorStop(0, "rgba(246,243,235,0)");
+  g.addColorStop(solid, "rgba(246,243,235,0.9)");
+  g.addColorStop(until, "rgba(246,243,235,0.9)");
+  g.addColorStop(1, bottom === f.H ? "rgba(246,243,235,0.9)" : "rgba(246,243,235,0)");
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = g;
+  ctx.fillRect(0, top, f.W, bottom - top);
+
+  const here = people.filter((p) => t >= p.v).length;
+  const drawn = loops.filter((l) => t >= INTRO + videoOf(l.r)).length;
+  const said = wishes.filter((w) => t >= w.v).length;
+  const words = [`${here} ${here === 1 ? "person" : "people"}`, `${drawn} ${drawn === 1 ? "loop" : "loops"}`];
+  if (t >= WISH_AT) words.push(`${said} ${said === 1 ? "wish" : "wishes"}`);
+  const intro = easeOut(clamp(t / 0.6, 0, 1));
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `400 34px "Vulf Sans", system-ui, sans-serif`;
+  ctx.fillStyle = "#1e1c1a";
+  ctx.globalAlpha = intro;
+  ctx.fillText(words.join(", "), f.W / 2, f.count);
+  ctx.font = `400 26px "Vulf Sans", system-ui, sans-serif`;
+  ctx.fillStyle = "#616e81";
+  ctx.fillText(data.credit, f.W / 2, f.credit);
+
+  // Sorted by hue, so the line reads as one spectrum; each dot gets a paper
+  // ring so neighbours stay apart where they overlap. Dim until that person
+  // first joins, full colour after.
+  const n = people.length;
+  const size = 26;
+  // Close enough to overlap on narrow frames; on wide ones, a tidy row in the middle.
+  const step = Math.min((f.W - 80 - size) / (n - 1), size * 1.25);
+  const left = (f.W - step * (n - 1) - size) / 2;
+  const hue = (c) => { const m = /hsl\((\d+)/.exec(c); if (!m) throw new Error(`not an hsl colour: ${c}`); return Number(m[1]); };
+  const order = people.map((p, i) => i).sort((a, b) => hue(people[a].color) - hue(people[b].color) || people[a].v - people[b].v);
+  const slot = new Map(order.map((i, k) => [i, k]));
+  const dot = (i, r, alpha) => {
+    const x = left + size / 2 + slot.get(i) * step;
+    ctx.globalAlpha = intro;
+    ctx.beginPath();
+    ctx.arc(x, f.dots, r + 3, 0, Math.PI * 2);
+    ctx.fillStyle = PAPER;
+    ctx.fill();
+    ctx.globalAlpha = alpha * intro;
+    ctx.beginPath();
+    ctx.arc(x, f.dots, r, 0, Math.PI * 2);
+    ctx.fillStyle = people[i].color;
+    ctx.fill();
+  };
+  // One pass in a fixed order and a fixed size, so the overlap never changes.
+  for (const i of order) {
+    const p = people[i];
+    const joined = t >= p.v ? easeOut(clamp((t - p.v) / 0.45, 0, 1)) : 0;
+    dot(i, size / 2, 0.22 + 0.78 * joined);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Playback.
+let now = 0, playing = false, last = 0;
+const playBtn = document.getElementById("play");
+const scrub = document.getElementById("scrub");
+function tick(ms) {
+  if (!playing) return;
+  now += Math.min(0.1, (ms - last) / 1000);
+  last = ms;
+  if (now >= DURATION) { now = DURATION; playing = false; playBtn.textContent = "Replay"; }
+  scrub.value = String(Math.round((now / DURATION) * 1000));
+  draw(now);
+  if (playing) requestAnimationFrame(tick);
+}
+function play() {
+  if (now >= DURATION) now = 0;
+  playing = true;
+  playBtn.textContent = "Pause";
+  last = performance.now();
+  requestAnimationFrame(tick);
+}
+playBtn.addEventListener("click", () => {
+  if (playing) { playing = false; playBtn.textContent = "Play"; } else play();
+});
+scrub.addEventListener("input", () => {
+  playing = false;
+  playBtn.textContent = "Play";
+  now = (Number(scrub.value) / 1000) * DURATION;
+  draw(now);
+});
+for (const k of Object.keys(FORMATS)) document.getElementById(`f${k}`).addEventListener("click", () => setFormat(k));
+
+window.replay = { DURATION, seek: (t) => { now = t; draw(t); } };
+
+Promise.all([
+  fetch("data.json").then((r) => { if (!r.ok) throw new Error(`data.json: ${r.status}`); return r.json(); }),
+  document.fonts.load('400 34px "Vulf Sans"'),
+  document.fonts.load('700 64px "Vulf Sans"'),
+  paper.decode().catch(() => { throw new Error("paper.webp did not load"); }),
+]).then(([raw]) => {
+  if (typeof raw.credit !== "string" || !raw.credit) throw new Error("data.json has no credit line");
+  prepare(raw);
+  document.getElementById("note").textContent =
+    `${data.people.length} people, ${data.loops.length} loops and ${data.wishes.length} wishes, in the order the room made them.`;
+  setFormat(format);
+  window.replay.ready = true;
+  if (!recording && !matchMedia("(prefers-reduced-motion: reduce)").matches) play();
+  else if (!recording) { now = DURATION; draw(now); }
+}).catch((err) => {
+  document.getElementById("note").textContent = `The replay could not load: ${err.message}`;
+  window.replay.error = err.message;
+});
+}
+</script>
+</body>
+</html>
