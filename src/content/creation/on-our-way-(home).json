@@ -8,8 +8,8 @@
   "heroImage": "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-t_-mRiA6Kf/9cafb4552b075c7fa04ca2ec363448618bd7c83c5f589c0f94de3eda3cd0a7724901ce92487e748549defc6dc6c0c6011f07bce3676c5ec2884d0695ee3f978dbf6d5dae0d6785affa6a7ab62acf7c5e295a63cc463d4a339ab9397f5ad5554c1d7445e8",
   "media": [
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-t_-mRiA6Kf/9cafb4552b075c7fa04ca2ec363448618bd7c83c5f589c0f94de3eda3cd0a7724901ce92487e748549defc6dc6c0c6011f07bce3676c5ec2884d0695ee3f978dbf6d5dae0d6785affa6a7ab62acf7c5e295a63cc463d4a339ab9397f5ad5554c1d7445e8",
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-jVV0JKRYze/88e7fffc7d2131442dfff87db71f374114f638eb41ac9a45e1e7eeac40b6491a2db9528dc12d0dad0cbbe4c76c82727d44c03ee8c2969535d5f01ae7dfbaf2a851b0bccb9fb334852e3811c850cf419c4d08bedb8701afea23fd8c13b43b4b06517ea661",
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-BI5v7u36NA/e2d0246acc30e3c885f92523425c35fe1acd27c8f2cd15dfc451b8c72be4af240637cfa0537ffa3ac98172e36f4596b9fbf11c13a1e5cfbdb84c886346478db34b9109eeff20a80b9e187fdd6616e13bbb6bf662316314032dbfa5710c195b528ccba400",
+    "/creation-videos/bl-jVV0JKRYze.mp4",
+    "/creation-videos/bl-BI5v7u36NA.mp4",
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-3dWfcvY835/714cf498de9b20b07dc4b1e701730625d6971f3a791419d4e1f3d07dfb0181d73d2180a9530faf2489dff76396f42b51cd17a88de0cf8c1c67ae9c224d9066b53c7b8165cedd57941e75a5a32d6beb8d2892188e3fb92bad68231ee00cd4c4fbc9db63cc",
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-Fsu6SkZE_4/715762ad4c33ec289fdc66df9888b4232b79bf5aa8244795932333e32839205791fb127426373903db3dac2687b904dd2bf07a2df3c9771c9a51b661a4e12fb2545077c4ea008c5b95d46e06caa58ced2e347667c018460833871d9eb57dfab9ffeb2619",
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-dmCX8aPFx6/545007a355bda4c8c5f7c359585171af84d7e4b60fae3dd4205d20f34a3c264b90b0316a071e9a51b834355f8b5e9d775e79e7212e7877b6dfe5c970f7dd7e665204e90a387f68a421daade2ab98c005671bb538ddd96e575ac4b2b8599157917003dae0",
@@ -31,8 +31,8 @@
   "isEvent": false,
   "mediaMetadata": [
     "image",
-    "image",
-    "image",
+    "video",
+    "video",
     "image",
     "image",
     "image",
