@@ -2,7 +2,7 @@
 title: "being inevitable in 2026"
 description: "pushing bounds, making studies, and becoming nature"
 pubDate: 2026-01-26T00:00:00-07:00
-heroImage: "https://codahosted.io/docs/_ObKm8enqO/blobs/bl-pbU-nYev12/5b8bb7de771181a1650f78233bface1a7a5b977bc3d97395d7261f59b67b20a694124c8880d029e0e7c74b95e40fcb35d524ffeeb8c6e6dcdf914b88723a3d64e730a7d9f8d8f6f9d72f18cd17d94fab92be8f55a445648fe5779fee438cc1b18182d659"
+heroImage: "/images/coda/bl-pbU-nYev12.webp"
 ---
 
 What have I learned from this year of existence on this earth? It feels like we're in a time of extremes. Trump is back; Mamdani is mayor. We're in an age of unprecedented growth and we're in a massive bubble on the verge of popping. AI will change the world, and it's a pyramid scheme. What is real is evolving rapidly. Abandoning language seems like a defensive mechanism. 67 is a universal language that transcends the intellectual superiority of the machine. Simple is better when we are outgunned at every turn. Old becomes real becomes good. Used becomes proof of existence. New things are easier and easier, and our capacity to tend and maintain continues to deteriorate.
@@ -13,17 +13,17 @@ This year included many personal milestones, I started the year with my first la
 
 [^1]: I've always wanted to go here since I saw this [panel](https://www.are.na/block/25297283) from the manga Blue Period (which I encountered before I even found my interest in art). So it's especially meaningful to be invited there to show my art.
 
-![image.png](https://codahosted.io/docs/_ObKm8enqO/blobs/bl-aPlztreAdY/31a5010c299d21dc5d77e7d37ca67baf04470614205bc884007f6737e28332be02a6108b2cd6e6d29fc0643e5d115a9fe6ad437d652363b6545d20cf8746759e81c1fcfa0ee605a67bdb27a22d241523b48662993ac35f8973c0cb317ff93617782276c4)
+![image.png](/images/coda/bl-aPlztreAdY.webp)
 
 It was a year of saying yes to everything that came my way & learning how I work with different organizations and how to pitch my art to them. I set a follower goal and hit [10k](https://www.instagram.com/spence.r.chang/) in the fall. It was a year of learning how business works and how to tastefully merge my art with it—launching my second product, pitching and negotiating brand contracts, coordinating marketing, branding, and packaging, exploring manufacturing—all as a one-person team. In the process, I said yes to projects that weren't the right fit, but I couldn't have learned how to identify them without doing them.
 
 If there's a theme for the year, it's that I embraced looking dumb in order to do new things and followed my instinct for which projects would yield interesting results. I recorded myself talking to the camera daily for a month, floundered through the basics of sculpture through so many new materials like stone, cement, resin, cork, and learned how to stop procrastinating high-pressure emails. Mostly, I've developed so many new ways of seeing.
 
-![image.png](https://codahosted.io/docs/_ObKm8enqO/blobs/bl-SYR1hk2XTu/108c041f015beb62dc7ce72d6b291a5d19aa1025c0d37ddbfbccb98e0416f80a01332a0b13d2f28ec5e7e4a5be5dd54b72d429798b55f5c2db1d0914f87faa4d5ec5d036bf92a8dd4f2c9531ef2d146f8389d69c441cab8ea72af818c5bc18fa4a2a4c59)
+![image.png](/images/coda/bl-SYR1hk2XTu.webp)
 
 My word for 2025—normal—gave me the mandate to not only reclaim the regular routines that make life worth living but also to establish my "different" life as the norm to compare against. I ran a half-marathon, started doing muscle-ups, danced until ungodly hours, and spent lots of time prancing in the park. I stopped hedging about what I do and what I'm going to do. I introduced myself as an artist and confidently explained how everything I do is connected to the same creative practice.
 
-![image.png](https://codahosted.io/docs/_ObKm8enqO/blobs/bl-Jaw0cuE8iE/b2effdb90e0a3963c1f4ebc6aae872ffa4f67fc838b589ef7f61fe335856a23aa4a1fc504e11a89fccfa038e6c31a11f34256eeade0fe0edce7805e303d79feebae00ea4b8d2a733e433c167b436adcd36b550ab2b4a5535b93f65698afd73e48fd06cd3)
+![image.png](/images/coda/bl-Jaw0cuE8iE.webp)
 
 ---
 
@@ -31,13 +31,13 @@ This year I don't feel an urgency to change anything. I feel an urgency to do ev
 
 I'm coming into the year thinking a lot about the shape of nature. How water will flow and expand into every open pathway, how fire stubbornly keeps itself alive, how when the wind bends a blade of grass, it will inevitably pop back up.
 
-![image.png](https://codahosted.io/docs/_ObKm8enqO/blobs/bl-pbU-nYev12/5b8bb7de771181a1650f78233bface1a7a5b977bc3d97395d7261f59b67b20a694124c8880d029e0e7c74b95e40fcb35d524ffeeb8c6e6dcdf914b88723a3d64e730a7d9f8d8f6f9d72f18cd17d94fab92be8f55a445648fe5779fee438cc1b18182d659)
+![image.png](/images/coda/bl-pbU-nYev12.webp)
 
 I want to bring all the work I do, the different projects, ideas, and experiments, under one umbrella, one system, one identity. I have struggled with how fragmented my work feels with how many different projects I work on, while still wanting many of them to have sustained impact (and thus requiring continued maintenance). Is there a way to bridge everything I do into a single entity that can grow beyond myself?
 
 I want to work with friends, to expand my capability beyond myself and find what ideas can only be made from different combinations of people. I want to be generous with ideas and even more so with time. I want to feel like winning is about the team more than myself—my extended network of peers, collaborators, friends, advisors.
 
-![image.png](https://codahosted.io/docs/_ObKm8enqO/blobs/bl-JL5DFneaag/799eb50b5a4789d8e0094d28fc276083666ca7cdd5b32d7ae876fc5a3edc83cb92f3b1a4cca40dddf84f986fb9067053b57bcb5ea5f9b15e9be1cb9481ab6c475897b471b5203c7a821d7a9852f3e0a8ed6cfae4d5a05c3af7eeef824d21c929e3252249)
+![image.png](/images/coda/bl-JL5DFneaag.webp)
 [source](https://www.are.na/block/35189344)
 
 I want to push the bounds of the physical world. I want to make new products and prototypes and compositions. I want to create hardware and sculptures and DIY furniture and handbound gifts. I want to feel an intuition for manipulating matter regardless of the physical or emotional context.

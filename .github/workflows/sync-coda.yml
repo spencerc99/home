@@ -28,13 +28,18 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      # ffmpeg converts videos; ImageMagick + the libde265 plugin decode HEIC
+      # photos that sharp can't read.
+      - name: Install media tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg imagemagick libheif-plugin-libde265
 
       - run: bun install --frozen-lockfile
 
       - name: Import from Coda
         run: bun run import-all
+        env:
+          # Needs access to the creations doc; used to download new media.
+          CODA_API_TOKEN: ${{ secrets.CODA_API_TOKEN }}
 
       - name: Validate content
         run: bun run build
@@ -42,7 +47,7 @@ jobs:
       - name: Commit and push changes
         if: github.ref == 'refs/heads/main'
         run: |
-          git add -A src/content public/creation-videos
+          git add -A src/content public/creation-videos public/creation-images
           if git diff --cached --quiet; then
             echo "No changes from Coda"
             exit 0

@@ -2,7 +2,14 @@ import fs from "fs";
 import path from "path";
 import { creationSchema } from "../src/content/config";
 import { z } from "astro/zod";
-import { transformImageUrl } from "../src/utils/images";
+import {
+  MediaLinkError,
+  deleteUnreferencedImages,
+  downloadBlob,
+  getLocalImagePath,
+  parseBlobUrl,
+  saveImage,
+} from "./codaMedia";
 import crypto from "crypto";
 
 // this is already defined sometimes?
@@ -26,12 +33,6 @@ function getLocalVideoPath(blobId: string): string | null {
     }
   }
   return null;
-}
-
-// Extract blob ID from Coda URL
-function extractBlobId(url: string): string | null {
-  const match = url.match(/blobs\/(bl-[^/]+)/);
-  return match ? match[1] : null;
 }
 
 // Download video and convert to MP4 format
@@ -199,53 +200,65 @@ async function downloadVideo(url: string, blobId: string): Promise<string> {
   });
 }
 
-class MediaLinkError extends Error {}
-
-// Helper function to detect media type from URL
-async function getMediaType(url: string): Promise<"image" | "video" | null> {
-  // Method 1: Check file extension
-  const extensionMatch = url.match(/\.([^.]+)$/);
-  if (extensionMatch) {
-    const ext = extensionMatch[1].toLowerCase();
-    if (["jpg", "jpeg", "png", "gif", "webp", "avif"].includes(ext)) {
-      return "image";
+// Limits how many downloads/conversions run at once (a first sync can have
+// hundreds of new blobs).
+function createLimiter(max: number) {
+  let active = 0;
+  const queue: (() => void)[] = [];
+  return async function <T>(fn: () => Promise<T>): Promise<T> {
+    if (active >= max) await new Promise<void>((r) => queue.push(r));
+    active++;
+    try {
+      return await fn();
+    } finally {
+      active--;
+      queue.shift()?.();
     }
-    if (["mp4", "webm", "ogg", "mov"].includes(ext)) {
-      return "video";
+  };
+}
+const limit = createLimiter(4);
+
+function mediaTypeFromExtension(url: string): "image" | "video" {
+  const ext = url.split("?")[0].match(/\.([^./]+)$/)?.[1]?.toLowerCase();
+  return ext && ["mp4", "webm", "ogg", "mov"].includes(ext) ? "video" : "image";
+}
+
+// Turns a Coda media link into a self-hosted path. Coda links can't be
+// hotlinked anymore (see codaMedia.ts), so anything we don't have a local
+// copy of is downloaded now; if that fails, the sync fails rather than
+// writing a dead link.
+async function resolveMedia(
+  url: string,
+  referencedBlobIds: Set<string>,
+): Promise<{ src: string; type: "image" | "video" }> {
+  const parsed = parseBlobUrl(url);
+  if (!parsed) {
+    // Not a Coda blob (e.g. an external link): keep it as-is.
+    return { src: url, type: mediaTypeFromExtension(url) };
+  }
+  const { blobId } = parsed;
+  referencedBlobIds.add(blobId);
+
+  const localVideo = getLocalVideoPath(blobId);
+  if (localVideo) return { src: localVideo, type: "video" };
+  const localImage = getLocalImagePath(blobId);
+  if (localImage) return { src: localImage, type: "image" };
+
+  return limit(async () => {
+    const { buffer, contentType, freshUrl } = await downloadBlob(url);
+    if (contentType.startsWith("video/")) {
+      return { src: await downloadVideo(freshUrl, blobId), type: "video" };
     }
-  }
-
-  // Method 2: a video we already converted is still a video, even if the
-  // Coda link has stopped answering.
-  const blobId = extractBlobId(url);
-  if (blobId && getLocalVideoPath(blobId)) {
-    return "video";
-  }
-
-  try {
-    // Method 3: Fetch headers to check Content-Type
-    const response = await fetch(url, { method: "HEAD" });
-    if (!response.ok) {
-      // Coda's imgix proxy started returning 410 for every blob (Dec 2026).
-      // Guessing "image" here made the cleanup below delete every local
-      // video, so refuse to sync instead.
+    if (!contentType.startsWith("image/")) {
       throw new MediaLinkError(
-        `Coda media link returned ${response.status} for ${url}`,
+        `Coda blob ${blobId} has unexpected type "${contentType}"`,
       );
     }
-    const contentType = response.headers.get("Content-Type");
-    if (contentType?.startsWith("image/")) {
-      return "image";
-    }
-    if (contentType?.startsWith("video/")) {
-      return "video";
-    }
-  } catch (error) {
-    if (error instanceof MediaLinkError) throw error;
-    console.warn(`Could not detect media type for ${url}: ${error.message}`);
-  }
-
-  return "image";
+    return {
+      src: await saveImage(blobId, buffer, contentType),
+      type: "image",
+    };
+  });
 }
 
 export interface CodaItem {
@@ -332,93 +345,17 @@ async function importCreations() {
   const transformedData: z.infer<typeof creationSchema>[] = await Promise.all(
     data.map(async (item) => {
       const date = new Date(item.date);
-      const media = [...(item.imageUrls ?? [])]
-        .filter(Boolean)
-        .map(transformImageUrl);
+      const media = [...(item.imageUrls ?? [])].filter(Boolean);
 
-      const transformedMovieUrl = transformImageUrl(item.movieUrl);
+      const finalMovieUrl = item.movieUrl
+        ? (await resolveMedia(item.movieUrl, referencedBlobIds)).src
+        : item.movieUrl;
 
-      // Download movieUrl video if it's a video
-      let finalMovieUrl = transformedMovieUrl;
-      if (item.movieUrl) {
-        const movieType = await getMediaType(transformedMovieUrl);
-        if (movieType === "video") {
-          const blobId = extractBlobId(item.movieUrl);
-          if (blobId) {
-            referencedBlobIds.add(blobId);
-            const existingPath = getLocalVideoPath(blobId);
-            if (existingPath) {
-              if (VERBOSE)
-                console.log(
-                  `Using existing movieUrl video for blob ${blobId}: ${existingPath}`,
-                );
-              finalMovieUrl = existingPath;
-            } else {
-              try {
-                finalMovieUrl = await downloadVideo(item.movieUrl, blobId);
-              } catch (error) {
-                console.warn(
-                  `Failed to convert movieUrl video ${blobId}: ${error.message}`,
-                );
-                console.warn(`Falling back to original URL: ${item.movieUrl}`);
-                finalMovieUrl = item.movieUrl;
-              }
-            }
-          }
-        }
-      }
-
-      // Get type for all media items
-      const mediaMetadata = await Promise.all(
-        media.map(async (url) => {
-          const type = await getMediaType(url);
-          return type;
-        }),
+      const resolvedMedia = await Promise.all(
+        media.map((url) => resolveMedia(url, referencedBlobIds)),
       );
-
-      // Download videos locally and use local paths
-      const finalMedia = await Promise.all(
-        media.map(async (url, idx) => {
-          if (mediaMetadata[idx] === "video") {
-            // Use original URL from item.imageUrls for video download
-            const originalUrl = item.imageUrls[idx];
-            const blobId = extractBlobId(originalUrl);
-
-            if (blobId) {
-              // Track this blob ID as referenced
-              referencedBlobIds.add(blobId);
-
-              // Check if video already exists locally
-              const existingPath = getLocalVideoPath(blobId);
-              if (existingPath) {
-                if (VERBOSE)
-                  console.log(
-                    `Using existing video for blob ${blobId}: ${existingPath}`,
-                  );
-                return existingPath;
-              } else {
-                // Download video
-                try {
-                  const localPath = await downloadVideo(originalUrl, blobId);
-                  return localPath;
-                } catch (error) {
-                  console.warn(
-                    `Failed to convert video ${blobId}: ${error.message}`,
-                  );
-                  console.warn(`Falling back to original URL: ${originalUrl}`);
-                  // Fall back to original URL if conversion fails (e.g., file too large)
-                  return originalUrl;
-                }
-              }
-            } else {
-              console.error(`No blob ID found for video: ${originalUrl}`);
-              throw new Error(`No blob ID found for video: ${originalUrl}`);
-              1;
-            }
-          }
-          return url;
-        }),
-      );
+      const finalMedia = resolvedMedia.map((m) => m.src);
+      const mediaMetadata = resolvedMedia.map((m) => m.type);
 
       //   console.log(`downloading ${heroImageUrl} to $
       // {filePath}`);
@@ -500,6 +437,8 @@ async function importCreations() {
       return finalItem;
     }),
   );
+
+  deleteUnreferencedImages(referencedBlobIds);
 
   // Clean up unreferenced videos and temp files
   const videoDir = path.join(__dirname, "../public/creation-videos");
