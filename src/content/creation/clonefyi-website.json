@@ -9,11 +9,11 @@
   "institution": [
     "Dirt.fyi"
   ],
-  "heroImage": "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-3WD1iqY_bA/5e2bf3e79c2f783bf0c8941e74ba8ce39faf08afe9151afce60ecff7061b0cc9e59593f278867819140af3aa8f94870df6c71e1c53c4cb392462863554e3ab7619ea3d31686c3497500a78143ea2f10ccaba73452fa27575dbbbff678ef286a22a4740f2",
+  "heroImage": "/creation-images/bl-3WD1iqY_bA.webp",
   "media": [
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-3WD1iqY_bA/5e2bf3e79c2f783bf0c8941e74ba8ce39faf08afe9151afce60ecff7061b0cc9e59593f278867819140af3aa8f94870df6c71e1c53c4cb392462863554e3ab7619ea3d31686c3497500a78143ea2f10ccaba73452fa27575dbbbff678ef286a22a4740f2",
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-XSO1Y_4oaq/70877a42762ae3d18de52f7478eb4e97c1c7ef1033982e7a78d5577282c0254ef8afa437e93ba0b2df1bbbbfe4ed4890fc7ed29d09b68856b6e79c6f5c11204cca14c88e5b23d75ef4af10e4156b3cfaed4bef367ef5dde1fd09e9e3857efe1679961826",
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl--uHluvbJhD/94c0fa796a7657c52e85678c081e2582b330884cfb3e4563ce7526f02ae0dc4e02f0b28a4105e0d26360cc6542a92f1839aed700a5f0d7a8a348d10e1f83ccd49de5281b08e865b866dae58c149e17c5e92dc4bfee4a9c425d660f8d86703d18018f6a5a"
+    "/creation-images/bl-3WD1iqY_bA.webp",
+    "/creation-images/bl-XSO1Y_4oaq.webp",
+    "/creation-videos/bl--uHluvbJhD.mp4"
   ],
   "link": "clone.fyi",
   "ongoing": false,
@@ -27,7 +27,7 @@
   "mediaMetadata": [
     "image",
     "image",
-    "image"
+    "video"
   ],
   "related": [
     {

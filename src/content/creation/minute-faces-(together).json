@@ -7,10 +7,10 @@
     "Open Source"
   ],
   "date": "2025-08-20T07:00:00.000Z",
-  "heroImage": "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-tribpox3v1/1d7c39cfc68fd7d38cc81c7fc3115bce1dc65a49105e01fd4d5e7f26c3a14eb884378a5c7dcc45b79345721bfa8bfd50843593661b779283ba9a0f6399a8a8eef16131150872efefe30f50c45b6632afe868e6538b7fc5c8fc23973b62258c0fd5e877a8",
+  "heroImage": "/creation-images/bl-tribpox3v1.webp",
   "media": [
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-tribpox3v1/1d7c39cfc68fd7d38cc81c7fc3115bce1dc65a49105e01fd4d5e7f26c3a14eb884378a5c7dcc45b79345721bfa8bfd50843593661b779283ba9a0f6399a8a8eef16131150872efefe30f50c45b6632afe868e6538b7fc5c8fc23973b62258c0fd5e877a8",
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-UApY84pF0v/735591281804a7ed00bcb06c98445d9dcaae06eceee0a54417cd46571a9d782c82551aa90672a1a658aea198398af2fbba35b1e8bade4394acc7bd9e08a28012fd852d8c6b9ebac9ae8ab11998091b72f3d92ffad1159f145b2e7f9de3affeba20d8e21f"
+    "/creation-images/bl-tribpox3v1.webp",
+    "/creation-videos/bl-UApY84pF0v.mp4"
   ],
   "link": "https://playhtml.fun/experiments/5/",
   "ongoing": false,
@@ -22,7 +22,7 @@
   "isEvent": false,
   "mediaMetadata": [
     "image",
-    "image"
+    "video"
   ],
   "related": [
     {

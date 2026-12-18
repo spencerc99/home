@@ -10,12 +10,12 @@
   "institution": [
     "SFPC"
   ],
-  "heroImage": "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-TZ8L8ahjmh/b38a0f5c646ada5067556542afb2d44f8b1b6ec7658d418e79b431539cca3306325f09f9c30a26882280937b17d65e92fa249b255185970aa942b3bcf247e3cf6729daccd61b67046ee9ca3a0480412b1d9aefd15e097e39a963472b144cd64cb718e77a",
+  "heroImage": "/creation-images/bl-TZ8L8ahjmh.webp",
   "media": [
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-TZ8L8ahjmh/b38a0f5c646ada5067556542afb2d44f8b1b6ec7658d418e79b431539cca3306325f09f9c30a26882280937b17d65e92fa249b255185970aa942b3bcf247e3cf6729daccd61b67046ee9ca3a0480412b1d9aefd15e097e39a963472b144cd64cb718e77a",
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-wBIdhiUhoi/4942935b8642fd11fac141272a8b6431da22ce9a78b7049da84db9a5f523aa59ca089ffd04af2451fb71937f65bb55b220a6fd3b76f7864eb259bf8b5ab3b780ae858a30940f9170a0c244357653a7335b8a2ede076ea73d440631f78a8c0c75d25a5f16",
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-n64028g4Nf/10f652d6973d5509f7508ac3bc11f1db41c22ef58471fa36f1cc26f3a4f21752b16e3b52a3336807c890334de288066cafabcaf72cf7cc9285eb1382c52a669b0cfbc4afcffa20685cfd26b6b7017ae311838e41e97e00fa94d3137740056e5260f40228",
-    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-RKVvcsu9xA/7443a1be574b245aa10a6eb6c6ea1230ae762b48cee60034ab9aa8fb2cfeebf4c0b13220a155cdbf4ff6aa372ab47cf7109d93d0ed9b571ffa142ea5eabf072cd763e18dbfcb4e750f939bb7952334d2e729d8819fab7f90fd36e71b56d9a2e6b940a952"
+    "/creation-images/bl-TZ8L8ahjmh.webp",
+    "/creation-images/bl-wBIdhiUhoi.webp",
+    "/creation-images/bl-n64028g4Nf.webp",
+    "/creation-images/bl-RKVvcsu9xA.webp"
   ],
   "link": "https://sfpc.study/sessions/summer-26/building-benches-for-the-web",
   "ongoing": false,
