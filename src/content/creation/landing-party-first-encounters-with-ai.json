@@ -7,12 +7,18 @@
   "institution": [
     "Gray Area"
   ],
-  "media": [],
+  "heroImage": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/po/bed2894a-e619-44f0-9d4a-e5e052a8f757.png",
+  "media": [
+    "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/po/bed2894a-e619-44f0-9d4a-e5e052a8f757.png"
+  ],
+  "link": "https://luma.com/avvsji4w",
   "ongoing": false,
   "featured": false,
   "imageDescriptions": [],
   "isEvent": true,
-  "mediaMetadata": [],
+  "mediaMetadata": [
+    "image"
+  ],
   "related": [],
   "location": "San Francisco"
 }
