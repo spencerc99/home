@@ -199,6 +199,8 @@ async function downloadVideo(url: string, blobId: string): Promise<string> {
   });
 }
 
+class MediaLinkError extends Error {}
+
 // Helper function to detect media type from URL
 async function getMediaType(url: string): Promise<"image" | "video" | null> {
   // Method 1: Check file extension
@@ -213,9 +215,24 @@ async function getMediaType(url: string): Promise<"image" | "video" | null> {
     }
   }
 
+  // Method 2: a video we already converted is still a video, even if the
+  // Coda link has stopped answering.
+  const blobId = extractBlobId(url);
+  if (blobId && getLocalVideoPath(blobId)) {
+    return "video";
+  }
+
   try {
-    // Method 2: Fetch headers to check Content-Type
+    // Method 3: Fetch headers to check Content-Type
     const response = await fetch(url, { method: "HEAD" });
+    if (!response.ok) {
+      // Coda's imgix proxy started returning 410 for every blob (Dec 2026).
+      // Guessing "image" here made the cleanup below delete every local
+      // video, so refuse to sync instead.
+      throw new MediaLinkError(
+        `Coda media link returned ${response.status} for ${url}`,
+      );
+    }
     const contentType = response.headers.get("Content-Type");
     if (contentType?.startsWith("image/")) {
       return "image";
@@ -224,6 +241,7 @@ async function getMediaType(url: string): Promise<"image" | "video" | null> {
       return "video";
     }
   } catch (error) {
+    if (error instanceof MediaLinkError) throw error;
     console.warn(`Could not detect media type for ${url}: ${error.message}`);
   }
 
