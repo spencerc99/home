@@ -19,7 +19,7 @@
   "heroImage": "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-gQzonji_-f/2f7a9f0bc46bf37a27af1a3bf7e8a9c7cb44320ade5897893b1c5407ca117264e66def5fa03efec8baf503aabc87fe2bef3551e03afe26088e4ef3741387a76337f37fd91e1a74aeea6c8660432d5eca4af23130c1e6a2dbb4ee542c3a253fd7c010783d",
   "media": [
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-gQzonji_-f/2f7a9f0bc46bf37a27af1a3bf7e8a9c7cb44320ade5897893b1c5407ca117264e66def5fa03efec8baf503aabc87fe2bef3551e03afe26088e4ef3741387a76337f37fd91e1a74aeea6c8660432d5eca4af23130c1e6a2dbb4ee542c3a253fd7c010783d",
-    "/creation-videos/bl-Q0MVZozo6h.mp4",
+    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-Q0MVZozo6h/46d1bfd37b3adcbb35ba2981a19e23c61a5da0d135196a16640b93124f32fd458e0a78c927ce5193f132c72cd7233c6701f15fc30d02dc3dafb437a785c9aa952d6b6468f159b1a492d57229b4cb59b67e9114e56ed896fcee3cabda594c643313b57001",
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-jJB-lKSLDm/311b95342156a1247acba30f82fb49126238ddc568f34bcf8834827e8caf79c800a1adf2170dcf39e25a48fa48ba451bc844e4debb3b6af0bbb231f945a9e959fc95d5dd91bc89c29135bf6cd1c0a7e0fb35d9a80d26cfe3179a35fa5fb2b777bc70ad19",
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-Tmd22JGFWc/29493cdcebc7b7176fe91b5601b2490af2da9e1639838143ef1e9c454ef760a8cfa2382f44981849c3fa0004d2dbf7d1869142dfa94a40616728416143f88cd26c5a50a7ae074e8a1b0a50296542f98ae5b5771907d0e1bfc3b16dcec6b9bf0a088e50d6",
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-By4jZ5quAS/a6ab5688737e5095469329720c877b9767da537c4626f9cf0f188988faafb95ae10fff398f79289e8b3c48101565cad1275b674a71ffeaf08fa42ac9c939adeca307e122d4453c9aa0d56311d46f2488d0d4f25cbddb95764c95b85cc50c8bfc130ed078",
@@ -67,7 +67,7 @@
   "isEvent": false,
   "mediaMetadata": [
     "image",
-    "video",
+    "image",
     "image",
     "image",
     "image",

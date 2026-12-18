@@ -12,9 +12,9 @@
   "institution": [
     "Cooper Union"
   ],
-  "heroImage": "/creation-videos/bl-vf4rrdhrob.mp4",
+  "heroImage": "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-vf4rrdhrob/020ac07b011a6274f6455d4904c0581bfbc56cb7cf60c59a10174f359c03c5044bdc4c0e09386017a6d5b5bba67d2d69463b861767b4d613fc2c3ae6e8cd69573c939c798a510b8dd0f51216f0ba0a6629aab32bbb6012e1788dedefd87d5a3b51a7cad0",
   "media": [
-    "/creation-videos/bl-vf4rrdhrob.mp4",
+    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-vf4rrdhrob/020ac07b011a6274f6455d4904c0581bfbc56cb7cf60c59a10174f359c03c5044bdc4c0e09386017a6d5b5bba67d2d69463b861767b4d613fc2c3ae6e8cd69573c939c798a510b8dd0f51216f0ba0a6629aab32bbb6012e1788dedefd87d5a3b51a7cad0",
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-8nX1IzM6o2/3f9eebada887e4fca1f7ef983a436eedc78855ae363057c5579dcea39b663a8905dfa8359456686633d472e5a5eb8130ff29d4048e315a83101c7e29412d91f84169a9856cad8cd6b5c675409b145ffe8b7f024cdd900d3edcd25af829610140ce1b4b37",
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-yrXNScA6LQ/b0b7acd1e738db305b467e0dff99d378a0b1f1c6451ba940f10810f5876ce9c4c462b64f7c95d8cdae7fb86de4dc7972f0647913a16040cb9a9ad761eb21fc270ee83aba3f85e5cff79a269038df57691b2351a38b7dff145bc95aeb8d9ed5d5c5d8640d",
     "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-4Xv0TVTxIa/e992efacae63e2234e2826d4f2dfd08eadf42632a5ac65db7fd27b3d9feb6d06956d8c3451a6757048ccd2139d0c4970e6e1db4dbde9835cee013c4f1a23e0050c7eb1ed878f92dd58114f6af7d99ec87aa2e403e3ff670dea1da45cac0754a3b32f1025",
@@ -32,7 +32,7 @@
   ],
   "isEvent": false,
   "mediaMetadata": [
-    "video",
+    "image",
     "image",
     "image",
     "image",

@@ -5,10 +5,10 @@
   "parentCategory": "Project",
   "categories": [],
   "date": "2026-08-06T07:00:00.000Z",
-  "heroImage": "/creation-videos/bl-lzD-AU2oMe.mp4",
+  "heroImage": "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-lzD-AU2oMe/12f1cd8bf8b62e4e00948d42c053712a1080447c878200b39c47b8303f0a2cba288caeb4a85b3e13fb641e51cdcd2785e9dc0321ad53911751bcfabd80f281604639133f1bb025e2e2a236817a882df117e71769ba599ff3aa7d54ec747e44667aa3c439",
   "media": [
-    "/creation-videos/bl-lzD-AU2oMe.mp4",
-    "/creation-videos/bl-X5R0VKYZlx.mp4"
+    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-lzD-AU2oMe/12f1cd8bf8b62e4e00948d42c053712a1080447c878200b39c47b8303f0a2cba288caeb4a85b3e13fb641e51cdcd2785e9dc0321ad53911751bcfabd80f281604639133f1bb025e2e2a236817a882df117e71769ba599ff3aa7d54ec747e44667aa3c439",
+    "https://codaio.imgix.net/docs/_ObKm8enqO/blobs/bl-X5R0VKYZlx/841fad331d36a53c65c913309432c2765a38ddee805dbd48a22010961cb5f8e089d8a1ec3a8b9204c5b1afdb05f884ed3b074cf6527b9c09260b670473e43f363a4ed2bb9e59f144fd81fb78234b3d613c6119591f01bf19aa6e971e5550a0d985e94d69"
   ],
   "link": "https://hah.spencer.place/",
   "ongoing": false,
@@ -19,8 +19,8 @@
   ],
   "isEvent": false,
   "mediaMetadata": [
-    "video",
-    "video"
+    "image",
+    "image"
   ],
   "related": [
     {
